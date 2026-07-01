@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noticias – Colegio San Vicente</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:#1B2B4B; --navy2:#2A4170; --gold:#C8942A; --gold-lt:#F0C060;
+      --cream:#F7F4EE; --white:#FFFFFF; --gray:#6B7280; --light:#EEF1F7;
+      --border:#E2E8F0; --red:#DC2626; --red-lt:#FEF2F2; --green:#16A34A;
+      --green-lt:#F0FDF4; --yellow:#D97706; --yellow-lt:#FFFBEB;
+      --shadow:0 4px 24px rgba(27,43,75,.10);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family:'Inter',sans-serif; background:var(--cream); color:var(--navy); min-height:100vh; }
+    .layout { display:flex; min-height:100vh; }
+
+    /* ── Sidebar ── */
+    .sidebar { width:230px; flex-shrink:0; background:var(--navy); display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:50; }
+    .sb-logo { padding:1.4rem 1.2rem 1rem; display:flex; align-items:center; gap:.7rem; border-bottom:1px solid rgba(255,255,255,.08); text-decoration:none; }
+    .sb-logo-icon { width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,.1); display:grid; place-items:center; font-size:1.1rem; flex-shrink:0; }
+    .sb-logo strong { font-family:'Playfair Display',serif; font-size:.95rem; color:var(--white); line-height:1.2; }
+    .sb-logo small { display:block; font-size:.65rem; color:#9AADCA; }
+    .sb-section { padding:.8rem .8rem .2rem; font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#5A7299; }
+    .sb-nav { flex:1; padding:.4rem .6rem; display:flex; flex-direction:column; gap:.15rem; }
+    .sb-link { display:flex; align-items:center; gap:.7rem; padding:.6rem .8rem; border-radius:9px; font-size:.85rem; font-weight:500; color:#9AADCA; text-decoration:none; transition:all .18s; }
+    .sb-link:hover { background:rgba(255,255,255,.07); color:var(--white); }
+    .sb-link.active { background:rgba(200,148,42,.18); color:var(--gold-lt); font-weight:600; }
+    .sb-link .ico { font-size:1rem; width:20px; text-align:center; }
+    .sb-user { margin:.8rem; padding:.8rem; border-radius:10px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); display:flex; align-items:center; gap:.7rem; }
+    .sb-avatar { width:32px; height:32px; border-radius:50%; background:var(--gold); display:grid; place-items:center; font-size:.85rem; flex-shrink:0; }
+    .sb-user-name { font-size:.8rem; color:var(--white); font-weight:600; }
+    .sb-user-role { font-size:.68rem; color:#9AADCA; }
+
+    /* ── Main ── */
+    .main { margin-left:230px; flex:1; display:flex; flex-direction:column; }
+    .topbar { background:var(--white); border-bottom:1px solid var(--border); padding:.9rem 2rem; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:40; }
+    .topbar-left h1 { font-family:'Playfair Display',serif; font-size:1.35rem; color:var(--navy); }
+    .topbar-left p { font-size:.8rem; color:var(--gray); margin-top:.1rem; }
+    .topbar-right { display:flex; align-items:center; gap:.8rem; }
+
+    /* ── Buttons ── */
+    .btn { display:inline-flex; align-items:center; gap:.45rem; font-size:.85rem; font-weight:600; font-family:'Inter',sans-serif; padding:.55rem 1.1rem; border-radius:9px; cursor:pointer; border:2px solid transparent; transition:all .18s; text-decoration:none; }
+    .btn-primary { background:var(--gold); color:var(--white); border-color:var(--gold); }
+    .btn-primary:hover { background:#B07A1C; border-color:#B07A1C; }
+    .btn-navy { background:var(--navy); color:var(--white); border-color:var(--navy); }
+    .btn-navy:hover { background:var(--navy2); }
+    .btn-outline { background:transparent; color:var(--navy); border-color:var(--border); }
+    .btn-outline:hover { border-color:var(--navy); background:var(--light); }
+    .btn-danger { background:var(--red-lt); color:var(--red); border-color:#FECACA; }
+    .btn-danger:hover { background:var(--red); color:var(--white); border-color:var(--red); }
+    .btn-sm { padding:.35rem .75rem; font-size:.78rem; border-radius:7px; }
+    .btn-icon { padding:.4rem .5rem; border-radius:7px; }
+
+    /* ── Content ── */
+    .content { padding:1.8rem 2rem; display:flex; flex-direction:column; gap:1.5rem; }
+
+    /* ── Stats ── */
+    .stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+    .stat-card { background:var(--white); border-radius:14px; padding:1.2rem 1.4rem; border:1px solid var(--border); display:flex; align-items:center; gap:1rem; }
+    .stat-icon { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-size:1.3rem; flex-shrink:0; }
+    .stat-icon.blue { background:#EFF6FF; }
+    .stat-icon.green { background:var(--green-lt); }
+    .stat-icon.yellow { background:var(--yellow-lt); }
+    .stat-val { font-size:1.5rem; font-weight:700; color:var(--navy); line-height:1; }
+    .stat-lbl { font-size:.76rem; color:var(--gray); margin-top:.2rem; }
+
+    /* ── Toolbar ── */
+    .toolbar { background:var(--white); border-radius:14px; padding:1rem 1.2rem; border:1px solid var(--border); display:flex; gap:.8rem; align-items:center; flex-wrap:wrap; }
+    .search-wrap { position:relative; flex:1; min-width:200px; }
+    .search-wrap .search-ico { position:absolute; left:.8rem; top:50%; transform:translateY(-50%); color:#9AADCA; }
+    .search-wrap input { width:100%; padding:.55rem .9rem .55rem 2.2rem; border:2px solid var(--border); border-radius:9px; font-size:.875rem; font-family:'Inter',sans-serif; color:var(--navy); outline:none; transition:border-color .18s; }
+    .search-wrap input:focus { border-color:var(--gold); }
+    .filter-select { padding:.55rem .9rem; border:2px solid var(--border); border-radius:9px; font-size:.875rem; font-family:'Inter',sans-serif; color:var(--navy); background:var(--white); outline:none; cursor:pointer; transition:border-color .18s; }
+    .filter-select:focus { border-color:var(--gold); }
+
+    /* ── News Grid ── */
+    .news-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:1.2rem; }
+    .news-card { background:var(--white); border-radius:16px; border:1px solid var(--border); overflow:hidden; display:flex; flex-direction:column; transition:box-shadow .2s, transform .2s; }
+    .news-card:hover { box-shadow:0 8px 32px rgba(27,43,75,.12); transform:translateY(-2px); }
+    .news-card-thumb { height:120px; display:grid; place-items:center; font-size:3rem; flex-shrink:0; }
+    .thumb-blue  { background:linear-gradient(135deg,#1B2B4B,#2A4170); }
+    .thumb-gold  { background:linear-gradient(135deg,#C8942A,#F0C060); }
+    .thumb-green { background:linear-gradient(135deg,#16A34A,#4ADE80); }
+    .thumb-red   { background:linear-gradient(135deg,#DC2626,#F87171); }
+    .thumb-teal  { background:linear-gradient(135deg,#0D9488,#5EEAD4); }
+    .thumb-purple{ background:linear-gradient(135deg,#7C3AED,#C4B5FD); }
+    .news-card-body { padding:1.1rem 1.3rem; flex:1; display:flex; flex-direction:column; gap:.5rem; }
+    .news-card-tag { display:inline-flex; align-items:center; font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; background:var(--light); color:var(--navy2); padding:.2rem .6rem; border-radius:99px; width:fit-content; }
+    .news-card-title { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; color:var(--navy); line-height:1.4; }
+    .news-card-excerpt { font-size:.85rem; color:var(--gray); line-height:1.6; flex:1; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; /* standard property for compatibility */ line-clamp:3; overflow:hidden; }
+    .news-card-footer { display:flex; align-items:center; justify-content:space-between; padding-top:.7rem; border-top:1px solid var(--border); margin-top:.5rem; }
+    .news-card-date { font-size:.76rem; color:var(--gray); }
+    .news-card-actions { display:flex; gap:.4rem; }
+
+    /* ── Empty state ── */
+    .empty-state { text-align:center; padding:3rem 1rem; color:var(--gray); grid-column:1/-1; }
+    .empty-state .empty-ico { font-size:3rem; margin-bottom:.7rem; opacity:.5; }
+    .empty-state p { font-size:.9rem; }
+
+    /* ── Modals ── */
+    .modal-overlay { position:fixed; inset:0; background:rgba(10,20,40,.45); display:none; place-items:center; z-index:200; backdrop-filter:blur(3px); }
+    .modal-overlay.open { display:grid; }
+    .modal { background:var(--white); border-radius:18px; width:100%; max-width:560px; max-height:92vh; overflow-y:auto; box-shadow:0 24px 80px rgba(10,20,40,.22); animation:slideUp .22s ease; }
+    .modal-wide { max-width:700px; }
+    @keyframes slideUp { from{opacity:0;transform:translateY(20px);} to{opacity:1;transform:translateY(0);} }
+    .modal-head { padding:1.4rem 1.6rem 1rem; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); }
+    .modal-head h2 { font-family:'Playfair Display',serif; font-size:1.2rem; color:var(--navy); }
+    .modal-close { width:30px; height:30px; border-radius:8px; border:none; background:var(--light); cursor:pointer; font-size:1rem; display:grid; place-items:center; transition:background .15s; }
+    .modal-close:hover { background:var(--border); }
+    .modal-body { padding:1.4rem 1.6rem; display:flex; flex-direction:column; gap:1rem; }
+    .modal-foot { padding:1rem 1.6rem 1.4rem; display:flex; gap:.7rem; justify-content:flex-end; border-top:1px solid var(--border); }
+    .field-group { display:flex; flex-direction:column; gap:.35rem; }
+    .field-group label { font-size:.8rem; font-weight:600; color:var(--navy); }
+    .field-group input, .field-group select, .field-group textarea { padding:.65rem .9rem; border:2px solid var(--border); border-radius:9px; font-size:.875rem; font-family:'Inter',sans-serif; color:var(--navy); outline:none; transition:border-color .18s; background:var(--white); }
+    .field-group input:focus, .field-group select:focus, .field-group textarea:focus { border-color:var(--gold); box-shadow:0 0 0 3px rgba(200,148,42,.1); }
+    .field-group textarea { resize:vertical; min-height:130px; }
+    .char-count { font-size:.72rem; color:var(--gray); text-align:right; }
+
+    /* Modal ver noticia */
+    .view-thumb { height:160px; border-radius:12px; display:grid; place-items:center; font-size:4rem; margin-bottom:1rem; }
+    .view-title { font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--navy); margin-bottom:.5rem; line-height:1.4; }
+    .view-meta { font-size:.78rem; color:var(--gray); margin-bottom:1rem; padding-bottom:1rem; border-bottom:1px solid var(--border); }
+    .view-content { font-size:.9rem; color:var(--navy); line-height:1.75; white-space:pre-wrap; }
+
+    /* Modal eliminar */
+    .delete-modal { max-width:400px; }
+    .delete-body { padding:1.6rem; text-align:center; }
+    .delete-icon { font-size:3rem; margin-bottom:.8rem; }
+    .delete-body h3 { font-size:1.1rem; color:var(--navy); margin-bottom:.5rem; }
+    .delete-body p { font-size:.88rem; color:var(--gray); line-height:1.6; }
+    .delete-foot { padding:1rem 1.6rem 1.4rem; display:flex; gap:.7rem; justify-content:center; border-top:1px solid var(--border); }
+
+    /* Toast */
+    .toast-container { position:fixed; bottom:1.5rem; right:1.5rem; z-index:999; display:flex; flex-direction:column; gap:.6rem; }
+    .toast { display:flex; align-items:center; gap:.7rem; background:var(--white); border-radius:12px; padding:.8rem 1.1rem; box-shadow:0 8px 30px rgba(10,20,40,.15); border-left:4px solid var(--green); min-width:280px; animation:toastIn .25s ease; font-size:.875rem; font-weight:500; }
+    .toast.error { border-color:var(--red); }
+    @keyframes toastIn { from{opacity:0;transform:translateX(20px);} to{opacity:1;transform:translateX(0);} }
+
+    /* Responsive */
+    @media (max-width:900px) {
+      .sidebar { display:none; } .main { margin-left:0; }
+      .stats-row { grid-template-columns:1fr 1fr; } .content { padding:1.2rem 1rem; }
+    }
+    @media (max-width:600px) {
+      .stats-row { grid-template-columns:1fr; }
+      .news-grid { grid-template-columns:1fr; }
+    }
+  </style>
+  <script src="/auth-roles.js"></script>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="index.html" class="sb-logo">
+      <div class="sb-logo-icon">🏛️</div>
+      <div><strong>San Vicente</strong><small>Portal Académico</small></div>
+    </a>
+    <div class="sb-nav">
+      <div class="sb-section">Principal</div>
+      <a href="index.html" class="sb-link"><span class="ico">🏠</span> Inicio</a>
+      <div class="sb-section" style="margin-top:.5rem;">Académico</div>
+      <a href="notas.html" class="sb-link"><span class="ico">📝</span> Notas</a>
+      <a href="asistencia.html" class="sb-link"><span class="ico">📋</span> Asistencia</a>
+      <a href="biblioteca.html" class="sb-link"><span class="ico">📚</span> Biblioteca</a>
+      <div class="sb-section" style="margin-top:.5rem;">Comunidad</div>
+      <a href="noticias.html" class="sb-link active"><span class="ico">📰</span> Noticias</a>
+      <a href="actividades.html" class="sb-link"><span class="ico">🎭</span> Actividades</a>
+      <a href="contacto.html" class="sb-link"><span class="ico">📩</span> Contacto</a>
+      <div class="sb-section" style="margin-top:.5rem;">Cuenta</div>
+      <a href="#" class="sb-link" onclick="logout()"><span class="ico">🚪</span> Cerrar sesión</a>
+    </div>
+    <div class="sb-user" id="sb-user-block">
+      <div class="sb-avatar" id="sb-avatar">👤</div>
+      <div>
+        <div class="sb-user-name" id="sb-name">–</div>
+        <div class="sb-user-role" id="sb-role">–</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Noticias</h1>
+        <p>Colegio San Vicente · Comunidad escolar</p>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-primary" data-roles="administrador,profesor" onclick="openFormModal()">+ Nueva noticia</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon blue">📰</div>
+          <div><div class="stat-val" id="stat-total">0</div><div class="stat-lbl">Noticias publicadas</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon yellow">📅</div>
+          <div><div class="stat-val" id="stat-mes">0</div><div class="stat-lbl">Este mes</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">🕐</div>
+          <div><div class="stat-val" id="stat-reciente">—</div><div class="stat-lbl">Última publicación</div></div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="search-input" placeholder="Buscar noticias…" oninput="renderGrid()" />
+        </div>
+        <select class="filter-select" id="filter-orden" onchange="renderGrid()">
+          <option value="desc">Más recientes primero</option>
+          <option value="asc">Más antiguas primero</option>
+        </select>
+      </div>
+
+      <!-- Grid -->
+      <div class="news-grid" id="news-grid">
+        <div class="empty-state">
+          <div class="empty-ico">📰</div>
+          <p>Cargando noticias…</p>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+
+<!-- ── MODAL: Crear / Editar noticia ── -->
+<div class="modal-overlay" id="modal-form">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <h2 id="form-title">Nueva noticia</h2>
+      <button class="modal-close" onclick="closeModal('modal-form')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id" value="" />
+      <div class="field-group">
+        <label for="f-titulo">Título <span style="color:var(--red)">*</span></label>
+        <input type="text" id="f-titulo" placeholder="Título de la noticia" maxlength="200" oninput="updateCharCount()" />
+        <div class="char-count"><span id="char-titulo">0</span>/200</div>
+      </div>
+      <div class="field-group">
+        <label for="f-icono">Ícono / categoría</label>
+        <select id="f-icono">
+          <option value="📰">📰 General</option>
+          <option value="🏆">🏆 Logros</option>
+          <option value="📅">📅 Calendario</option>
+          <option value="🌱">🌱 Medio Ambiente</option>
+          <option value="⚽">⚽ Deportes</option>
+          <option value="🎨">🎨 Arte y Cultura</option>
+          <option value="🔬">🔬 Ciencias</option>
+          <option value="📢">📢 Comunicados</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="f-contenido">Contenido <span style="color:var(--red)">*</span></label>
+        <textarea id="f-contenido" placeholder="Escribe el contenido completo de la noticia…" rows="6"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modal-form')">Cancelar</button>
+      <button class="btn btn-primary" onclick="submitForm()">Publicar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: Ver noticia completa ── -->
+<div class="modal-overlay" id="modal-view">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <h2>Detalle de noticia</h2>
+      <button class="modal-close" onclick="closeModal('modal-view')">✕</button>
+    </div>
+    <div class="modal-body" id="view-body"></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modal-view')">Cerrar</button>
+      <button class="btn btn-navy" id="view-edit-btn" data-roles="administrador,profesor" onclick="">✏️ Editar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: Confirmar eliminar ── -->
+<div class="modal-overlay" id="modal-delete">
+  <div class="modal delete-modal">
+    <div class="delete-body">
+      <div class="delete-icon">🗑️</div>
+      <h3>¿Eliminar noticia?</h3>
+      <p>La noticia "<strong id="delete-title"></strong>" será eliminada permanentemente y no podrá recuperarse.</p>
+    </div>
+    <div class="delete-foot">
+      <button class="btn btn-outline" onclick="closeModal('modal-delete')">Cancelar</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toast-container"></div>
+
+
+<script>
+const API = '/api';
+
+// ── Utilidades ──────────────────────────────────────────────────────────────
+
+function authHeaders(extra = {}) {
+  const token = localStorage.getItem('token');
+  return {
+    ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+    ...extra
+  };
+}
+
+function showToast(msg, type = 'success') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function formatDate(str) {
+  if (!str) return '—';
+  return new Date(str).toLocaleDateString('es-CL', { day:'numeric', month:'long', year:'numeric' });
+}
+
+function thumbClass(idx) {
+  const classes = ['thumb-blue','thumb-gold','thumb-green','thumb-red','thumb-teal','thumb-purple'];
+  return classes[idx % classes.length];
+}
+
+function updateCharCount() {
+  const v = document.getElementById('f-titulo').value.length;
+  document.getElementById('char-titulo').textContent = v;
+}
+
+// ── Estado ──────────────────────────────────────────────────────────────────
+
+let noticias = [];
+let deleteTarget = null;
+
+// ── Init ────────────────────────────────────────────────────────────────────
+
+async function init() {
+  if (!requireAuth()) return;
+  setupSidebarUser();
+  await loadNoticias();
+  applyRoleUI();
+}
+
+function setupSidebarUser() {
+  const user = getUser();
+  if (!user) return;
+  const rolLabels = { administrador:'Administrador', profesor:'Docente', estudiante:'Estudiante', apoderado:'Apoderado' };
+  const avatars   = { administrador:'🛡️', profesor:'👨‍🏫', estudiante:'🎓', apoderado:'👨‍👧' };
+  document.getElementById('sb-name').textContent  = `${user.nombre} ${user.apellido}`;
+  document.getElementById('sb-role').textContent  = rolLabels[user.rol] || user.rol;
+  document.getElementById('sb-avatar').textContent = avatars[user.rol] || '👤';
+}
+
+// ── Cargar noticias ─────────────────────────────────────────────────────────
+
+async function loadNoticias() {
+  try {
+    const res = await fetch(`${API}/news`, { headers: authHeaders() });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    noticias = await res.json();
+    renderGrid();
+    updateStats();
+  } catch (err) {
+    console.error(err);
+    showToast('No se pudieron cargar las noticias.', 'error');
+    document.getElementById('news-grid').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-ico">⚠️</div>
+        <p>Error al cargar noticias. Intenta recargar la página.</p>
+      </div>`;
+  }
+}
+
+// ── Render grid ─────────────────────────────────────────────────────────────
+
+function renderGrid() {
+  const q      = document.getElementById('search-input').value.toLowerCase().trim();
+  const orden  = document.getElementById('filter-orden').value;
+  const rol    = getRole();
+  const canEdit = ['administrador', 'profesor'].includes(rol);
+  const canDelete = rol === 'administrador';
+
+  let lista = noticias.filter(n =>
+    !q || n.titulo.toLowerCase().includes(q) || n.contenido.toLowerCase().includes(q)
+  );
+
+  lista = [...lista].sort((a, b) => {
+    const da = new Date(a.fecha_publicacion), db = new Date(b.fecha_publicacion);
+    return orden === 'asc' ? da - db : db - da;
+  });
+
+  const grid = document.getElementById('news-grid');
+
+  if (!lista.length) {
+    grid.innerHTML = `<div class="empty-state"><div class="empty-ico">📰</div><p>${q ? 'Sin resultados para "'+q+'".' : 'No hay noticias publicadas aún.'}</p></div>`;
+    return;
+  }
+
+  const iconMap = {
+    '🏆':'thumb-gold','📅':'thumb-navy','🌱':'thumb-green','⚽':'thumb-teal',
+    '🎨':'thumb-purple','🔬':'thumb-teal','📢':'thumb-blue','📰':'thumb-blue'
+  };
+
+  grid.innerHTML = lista.map((n, i) => {
+    const icono = n.icono || '📰';
+    const thumb = iconMap[icono] || thumbClass(i);
+    const excerpt = n.contenido.length > 140 ? n.contenido.slice(0, 140) + '…' : n.contenido;
+    return `
+    <div class="news-card">
+      <div class="news-card-thumb ${thumb}">${icono}</div>
+      <div class="news-card-body">
+        <div class="news-card-tag">Noticias</div>
+        <div class="news-card-title">${n.titulo}</div>
+        <div class="news-card-excerpt">${excerpt}</div>
+        <div class="news-card-footer">
+          <span class="news-card-date">📅 ${formatDate(n.fecha_publicacion)}</span>
+          <div class="news-card-actions">
+            <button class="btn btn-outline btn-icon btn-sm" title="Leer más" onclick="viewNoticia(${n.id})">👁️</button>
+            ${canEdit   ? `<button class="btn btn-outline btn-icon btn-sm" title="Editar" onclick="openEditModal(${n.id})">✏️</button>` : ''}
+            ${canDelete ? `<button class="btn btn-danger  btn-icon btn-sm" title="Eliminar" onclick="openDelete(${n.id})">🗑️</button>` : ''}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Estadísticas ─────────────────────────────────────────────────────────────
+
+function updateStats() {
+  document.getElementById('stat-total').textContent = noticias.length;
+
+  const ahora = new Date();
+  const esteMes = noticias.filter(n => {
+    const d = new Date(n.fecha_publicacion);
+    return d.getMonth() === ahora.getMonth() && d.getFullYear() === ahora.getFullYear();
+  });
+  document.getElementById('stat-mes').textContent = esteMes.length;
+
+  if (noticias.length) {
+    const ultima = [...noticias].sort((a,b) => new Date(b.fecha_publicacion) - new Date(a.fecha_publicacion))[0];
+    const dias = Math.floor((ahora - new Date(ultima.fecha_publicacion)) / 86400000);
+    document.getElementById('stat-reciente').textContent = dias === 0 ? 'Hoy' : dias === 1 ? 'Ayer' : `Hace ${dias}d`;
+  }
+}
+
+// ── Ver noticia ───────────────────────────────────────────────────────────────
+
+function viewNoticia(id) {
+  const n = noticias.find(n => n.id === id);
+  if (!n) return;
+  const icono = n.icono || '📰';
+  const iconMap = { '🏆':'thumb-gold','📅':'thumb-blue','🌱':'thumb-green','⚽':'thumb-teal','🎨':'thumb-purple','🔬':'thumb-teal','📢':'thumb-blue','📰':'thumb-blue' };
+  const thumb = iconMap[icono] || 'thumb-blue';
+
+  document.getElementById('view-body').innerHTML = `
+    <div class="view-thumb ${thumb}">${icono}</div>
+    <div class="view-title">${n.titulo}</div>
+    <div class="view-meta">📅 Publicada el ${formatDate(n.fecha_publicacion)}</div>
+    <div class="view-content">${n.contenido}</div>
+  `;
+  document.getElementById('view-edit-btn').onclick = () => { closeModal('modal-view'); openEditModal(id); };
+  applyRoleUI();
+  openModal('modal-view');
+}
+
+// ── Formulario crear/editar ───────────────────────────────────────────────────
+
+function openFormModal(noticia = null) {
+  document.getElementById('edit-id').value   = noticia ? noticia.id : '';
+  document.getElementById('f-titulo').value  = noticia ? noticia.titulo : '';
+  document.getElementById('f-contenido').value = noticia ? noticia.contenido : '';
+  document.getElementById('f-icono').value   = noticia ? (noticia.icono || '📰') : '📰';
+  document.getElementById('form-title').textContent = noticia ? 'Editar noticia' : 'Nueva noticia';
+  document.getElementById('char-titulo').textContent = (noticia?.titulo || '').length;
+  const btn = document.querySelector('#modal-form .modal-foot .btn-primary');
+  btn.textContent = noticia ? 'Guardar cambios' : 'Publicar';
+  openModal('modal-form');
+}
+
+function openEditModal(id) {
+  const n = noticias.find(n => n.id === id);
+  if (n) openFormModal(n);
+}
+
+async function submitForm() {
+  const editId   = document.getElementById('edit-id').value;
+  const titulo   = document.getElementById('f-titulo').value.trim();
+  const contenido= document.getElementById('f-contenido').value.trim();
+  const icono    = document.getElementById('f-icono').value;
+
+  if (!titulo || !contenido) {
+    showToast('El título y el contenido son obligatorios.', 'error'); return;
+  }
+
+  const payload = { titulo, contenido, icono };
+
+  try {
+    let res;
+    if (editId) {
+      res = await fetch(`${API}/news/${editId}`, {
+        method: 'PUT',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(payload)
+      });
+    } else {
+      res = await fetch(`${API}/news`, {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(payload)
+      });
+    }
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Error al guardar la noticia');
+    }
+    showToast(editId ? '✏️ Noticia actualizada.' : '✅ Noticia publicada.', 'success');
+    closeModal('modal-form');
+    await loadNoticias();
+  } catch (err) {
+    console.error(err);
+    showToast(err.message, 'error');
+  }
+}
+
+// ── Eliminar ──────────────────────────────────────────────────────────────────
+
+function openDelete(id) {
+  deleteTarget = id;
+  const n = noticias.find(n => n.id === id);
+  document.getElementById('delete-title').textContent = n ? n.titulo : '';
+  openModal('modal-delete');
+}
+
+async function confirmDelete() {
+  try {
+    const res = await fetch(`${API}/news/${deleteTarget}`, {
+      method: 'DELETE',
+      headers: authHeaders()
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Error al eliminar la noticia');
+    }
+    showToast('🗑️ Noticia eliminada.', 'success');
+    closeModal('modal-delete');
+    await loadNoticias();
+  } catch (err) {
+    console.error(err);
+    showToast(err.message, 'error');
+  }
+}
+
+// ── Teclado ───────────────────────────────────────────────────────────────────
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    ['modal-form','modal-view','modal-delete'].forEach(id => closeModal(id));
+  }
+});
+
+// ── Arrancar ──────────────────────────────────────────────────────────────────
+
+init();
+</script>
+</body>
+</html>

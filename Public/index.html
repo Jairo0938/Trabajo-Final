@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colegio San Vicente – Educando el Futuro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="Style.css" />
+  <script src="/auth-roles.js"></script>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <span>📍 Av. Los Álamos 1250, Los Ángeles, Biobío</span>
+  <span>📞 (43) 2 312 400 &nbsp;|&nbsp; ✉ contacto@colegiosanvicente.cl</span>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+
+    <!-- Logo -->
+    <a href="#" class="logo">
+      <div class="logo-icon">🏛️</div>
+      <div class="logo-text">
+        <strong>Colegio San Vicente</strong>
+        <small>Educando el Futuro</small>
+      </div>
+    </a>
+
+    <!-- Navegación -->
+    <nav>
+      <a href="/biblioteca.html">Biblioteca</a>
+      <a href="/notas.html">Notas</a>
+      <a href="/asistencia.html">Asistencia</a>
+      <a href="/noticias.html">Noticias</a>
+      <a href="#">Actividades</a>
+      <a href="#">Contacto</a>
+    </nav>
+
+    <!-- Auth -->
+    <div class="auth" id="header-auth">
+      <a href="/auth.html" class="btn btn-outline">Iniciar sesión</a>
+      <a href="/auth.html" class="btn btn-primary">Registrarse</a>
+    </div>
+
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-text">
+      <h1>Formando personas,<br><em>construyendo futuro.</em></h1>
+      <p>En Colegio San Vicente creemos que cada estudiante es único. Nuestra plataforma integra todo lo que necesitas: notas, asistencia, biblioteca y más, en un solo lugar.</p>
+      <div class="hero-cta">
+        <a href="#" class="btn btn-primary btn-lg">Acceder al portal</a>
+        <a href="#noticias" class="btn btn-outline btn-lg" style="border-color:#fff;color:#fff;">Ver novedades</a>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-card">
+        <div class="num">1.200+</div>
+        <div class="lbl">Estudiantes matriculados</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">85</div>
+        <div class="lbl">Docentes especializados</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">40</div>
+        <div class="lbl">Años de trayectoria</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">98%</div>
+        <div class="lbl">Aprobación PSU 2024</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACCESO RÁPIDO A MÓDULOS -->
+<section class="quick" id="biblioteca">
+  <h2 class="section-title">Portal Académico</h2>
+  <p class="section-sub">Accede a todos los módulos del colegio desde aquí</p>
+  <div class="grid-6">
+    <a href="/biblioteca.html" class="module-card">
+      <div class="module-icon">📚</div>
+      <span>Biblioteca</span>
+    </a>
+    <a href="/notas.html" class="module-card">
+      <div class="module-icon">📝</div>
+      <span>Notas</span>
+    </a>
+    <a href="/asistencia.html" class="module-card" id="asistencia">
+      <div class="module-icon">📋</div>
+      <span>Asistencia</span>
+    </a>
+    <a href="/noticias.html" class="module-card">
+      <div class="module-icon">📰</div>
+      <span>Noticias</span>
+    </a>
+    <a href="/actividades.html" class="module-card">
+      <div class="module-icon">🎭</div>
+      <span>Actividades</span>
+    </a>
+    <a href="/contacto.html" class="module-card">
+      <div class="module-icon">📩</div>
+      <span>Contacto</span>
+    </a>
+  </div>
+</section>
+
+<!-- NOTICIAS -->
+<section class="news" id="noticias">
+  <h2 class="section-title">Últimas Noticias</h2>
+  <p class="section-sub">Mantente al día con todo lo que ocurre en nuestra comunidad escolar</p>
+  <div class="news-grid">
+
+    <div class="news-card">
+      <div class="news-thumb thumb-blue">🏆</div>
+      <div class="news-body">
+        <div class="news-tag">Logros</div>
+        <h3>Estudiantes destacan en Olimpiada Regional de Matemáticas</h3>
+        <p>Tres alumnos de 4° medio obtuvieron medalla de oro y plata representando al establecimiento.</p>
+        <div class="news-date">10 de junio de 2026</div>
+      </div>
+    </div>
+
+    <div class="news-card">
+      <div class="news-thumb thumb-gold">📅</div>
+      <div class="news-body">
+        <div class="news-tag">Calendario</div>
+        <h3>Reunión de apoderados segundo semestre – Inscripciones abiertas</h3>
+        <p>El proceso de matrícula para el año escolar 2027 comienza el próximo 15 de julio.</p>
+        <div class="news-date">5 de junio de 2026</div>
+      </div>
+    </div>
+
+    <div class="news-card">
+      <div class="news-thumb thumb-green">🌱</div>
+      <div class="news-body">
+        <div class="news-tag">Medio Ambiente</div>
+        <h3>Lanzamos el programa "Escuela Verde" en alianza con municipio</h3>
+        <p>Huertos urbanos, reciclaje y energía solar formarán parte del currículo extracurricular.</p>
+        <div class="news-date">28 de mayo de 2026</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ACTIVIDADES -->
+<section class="activities" id="actividades">
+  <h2 class="section-title">Actividades y Talleres</h2>
+  <p class="section-sub">Espacios para el desarrollo integral de nuestros estudiantes</p>
+  <div class="acts-grid">
+    <div class="act-card">
+      <div class="act-icon">⚽</div>
+      <div class="act-info">
+        <h4>Deportes</h4>
+        <p>Fútbol, básquetbol, atletismo y vóleibol con entrenadores certificados.</p>
+      </div>
+    </div>
+    <div class="act-card">
+      <div class="act-icon">🎨</div>
+      <div class="act-info">
+        <h4>Arte y Creatividad</h4>
+        <p>Pintura, cerámica y diseño gráfico para despertar la expresión artística.</p>
+      </div>
+    </div>
+    <div class="act-card">
+      <div class="act-icon">🎵</div>
+      <div class="act-info">
+        <h4>Banda y Orquesta</h4>
+        <p>Clases de guitarra, piano y ensamble coral todos los miércoles.</p>
+      </div>
+    </div>
+    <div class="act-card">
+      <div class="act-icon">💻</div>
+      <div class="act-info">
+        <h4>Robótica & Coding</h4>
+        <p>Programación en Python y Scratch, torneos regionales de robótica.</p>
+      </div>
+    </div>
+    <div class="act-card">
+      <div class="act-icon">🎭</div>
+      <div class="act-info">
+        <h4>Teatro</h4>
+        <p>Taller de actuación, expresión corporal y montaje de obras anuales.</p>
+      </div>
+    </div>
+    <div class="act-card">
+      <div class="act-icon">🔬</div>
+      <div class="act-info">
+        <h4>Club de Ciencias</h4>
+        <p>Experimentos, ferias científicas y participación en concursos nacionales.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section class="contact-band" id="contacto">
+  <h2>¿Tienes alguna consulta?</h2>
+  <p>Nuestro equipo está disponible de lunes a viernes de 8:00 a 17:00 hrs.</p>
+  <a href="mailto:contacto@colegiosanmartin.cl" class="btn btn-outline btn-lg">Enviar mensaje</a>
+  <div class="contact-info">
+    <span>📞 (43) 2 312 400</span>
+    <span>✉ contacto@colegiosanmartin.cl</span>
+    <span>📍 Av. Los Álamos 1250, Los Ángeles</span>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p><strong>Colegio San Vicente</strong> — Educando el Futuro desde 1984</p>
+  <p style="margin-top:.5rem;">© 2026 Todos los derechos reservados &nbsp;·&nbsp; Política de privacidad &nbsp;·&nbsp; Términos de uso</p>
+</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', updateHeaderAuth);
+</script>
+
+</body>
+</html>

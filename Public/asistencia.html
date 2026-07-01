@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control de Asistencia – Colegio San Martín</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:#1B2B4B; --navy2:#2A4170; --gold:#C8942A; --gold-lt:#F0C060;
+      --cream:#F7F4EE; --white:#FFFFFF; --gray:#6B7280; --light:#EEF1F7;
+      --border:#E2E8F0; --red:#DC2626; --red-lt:#FEF2F2; --green:#16A34A;
+      --green-lt:#F0FDF4; --yellow:#D97706; --yellow-lt:#FFFBEB;
+      --shadow:0 4px 24px rgba(27,43,75,.10);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family:'Inter',sans-serif; background:var(--cream); color:var(--navy); min-height:100vh; }
+    .layout { display:flex; min-height:100vh; }
+    .sidebar { width:230px; flex-shrink:0; background:var(--navy); display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:50; }
+    .sb-logo { padding:1.4rem 1.2rem 1rem; display:flex; align-items:center; gap:.7rem; border-bottom:1px solid rgba(255,255,255,.08); text-decoration:none; }
+    .sb-logo-icon { width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,.1); display:grid; place-items:center; font-size:1.1rem; flex-shrink:0; }
+    .sb-logo strong { font-family:'Playfair Display',serif; font-size:.95rem; color:var(--white); line-height:1.2; }
+    .sb-logo small { display:block; font-size:.65rem; color:#9AADCA; }
+    .sb-section { padding:.8rem .8rem .2rem; font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#5A7299; }
+    .sb-nav { flex:1; padding:.4rem .6rem; display:flex; flex-direction:column; gap:.15rem; }
+    .sb-link { display:flex; align-items:center; gap:.7rem; padding:.6rem .8rem; border-radius:9px; font-size:.85rem; font-weight:500; color:#9AADCA; text-decoration:none; transition:all .18s; }
+    .sb-link:hover { background:rgba(255,255,255,.07); color:var(--white); }
+    .sb-link.active { background:rgba(200,148,42,.18); color:var(--gold-lt); font-weight:600; }
+    .sb-link .ico { font-size:1rem; width:20px; text-align:center; }
+    .sb-user { margin:.8rem; padding:.8rem; border-radius:10px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); display:flex; align-items:center; gap:.7rem; }
+    .sb-avatar { width:32px; height:32px; border-radius:50%; background:var(--gold); display:grid; place-items:center; font-size:.85rem; flex-shrink:0; }
+    .sb-user-name { font-size:.8rem; color:var(--white); font-weight:600; }
+    .sb-user-role { font-size:.68rem; color:#9AADCA; }
+    .main { margin-left:230px; flex:1; display:flex; flex-direction:column; }
+    .topbar { background:var(--white); border-bottom:1px solid var(--border); padding:.9rem 2rem; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:40; }
+    .topbar-left h1 { font-family:'Playfair Display',serif; font-size:1.35rem; color:var(--navy); }
+    .topbar-left p { font-size:.8rem; color:var(--gray); margin-top:.1rem; }
+    .topbar-right { display:flex; align-items:center; gap:.8rem; }
+    .btn { display:inline-flex; align-items:center; gap:.45rem; font-size:.85rem; font-weight:600; font-family:'Inter',sans-serif; padding:.55rem 1.1rem; border-radius:9px; cursor:pointer; border:2px solid transparent; transition:all .18s; text-decoration:none; }
+    .btn-primary { background:var(--gold); color:var(--white); border-color:var(--gold); }
+    .btn-primary:hover { background:#B07A1C; border-color:#B07A1C; }
+    .btn-navy { background:var(--navy); color:var(--white); border-color:var(--navy); }
+    .btn-navy:hover { background:var(--navy2); }
+    .btn-outline { background:transparent; color:var(--navy); border-color:var(--border); }
+    .btn-outline:hover { border-color:var(--navy); background:var(--light); }
+    .btn-danger { background:var(--red-lt); color:var(--red); border-color:#FECACA; }
+    .btn-danger:hover { background:var(--red); color:var(--white); border-color:var(--red); }
+    .btn-sm { padding:.35rem .75rem; font-size:.78rem; border-radius:7px; }
+    .btn-icon { padding:.4rem .5rem; border-radius:7px; }
+    .content { padding:1.8rem 2rem; display:flex; flex-direction:column; gap:1.5rem; }
+    .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; }
+    .stat-card { background:var(--white); border-radius:14px; padding:1.2rem 1.4rem; border:1px solid var(--border); display:flex; align-items:center; gap:1rem; }
+    .stat-icon { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-size:1.3rem; flex-shrink:0; }
+    .stat-icon.blue { background:#EFF6FF; }
+    .stat-icon.green { background:var(--green-lt); }
+    .stat-icon.yellow { background:var(--yellow-lt); }
+    .stat-icon.red { background:var(--red-lt); }
+    .stat-val { font-size:1.5rem; font-weight:700; color:var(--navy); line-height:1; }
+    .stat-lbl { font-size:.76rem; color:var(--gray); margin-top:.2rem; }
+    .toolbar { background:var(--white); border-radius:14px; padding:1rem 1.2rem; border:1px solid var(--border); display:flex; gap:.8rem; align-items:center; flex-wrap:wrap; }
+    .search-wrap { position:relative; flex:1; min-width:200px; }
+    .search-wrap .search-ico { position:absolute; left:.8rem; top:50%; transform:translateY(-50%); color:#9AADCA; }
+    .search-wrap input { width:100%; padding:.55rem .9rem .55rem 2.2rem; border:2px solid var(--border); border-radius:9px; font-size:.875rem; font-family:'Inter',sans-serif; color:var(--navy); outline:none; transition:border-color .18s; }
+    .search-wrap input:focus { border-color:var(--gold); }
+    .filter-select { padding:.55rem .9rem; border:2px solid var(--border); border-radius:9px; font-size:.875rem; font-family:'Inter',sans-serif; color:var(--navy); background:var(--white); outline:none; cursor:pointer; transition:border-color .18s; }
+    .filter-select:focus { border-color:var(--gold); }
+    .table-card { background:var(--white); border-radius:14px; border:1px solid var(--border); overflow:hidden; }
+    .table-header { padding:1rem 1.4rem; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+    .table-header h2 { font-size:.95rem; font-weight:700; color:var(--navy); }
+    .table-count { font-size:.78rem; color:var(--gray); }
+    table { width:100%; border-collapse:collapse; }
+    thead th { text-align:left; font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--gray); padding:.75rem 1rem; border-bottom:2px solid var(--border); background:#FAFBFC; }
+    thead th:first-child { padding-left:1.4rem; }
+    thead th:last-child { padding-right:1.4rem; text-align:center; }
+    tbody tr { border-bottom:1px solid var(--border); transition:background .15s; }
+    tbody tr:last-child { border-bottom:none; }
+    tbody tr:hover { background:#FAFBFF; }
+    td { padding:.85rem 1rem; font-size:.875rem; color:var(--navy); vertical-align:middle; }
+    td:first-child { padding-left:1.4rem; }
+    td:last-child { padding-right:1.4rem; text-align:center; }
+    .td-student { display:flex; align-items:center; gap:.7rem; }
+    .student-avatar { width:32px; height:32px; border-radius:50%; background:var(--light); display:grid; place-items:center; font-size:.8rem; font-weight:700; color:var(--navy); flex-shrink:0; }
+    .student-name { font-weight:600; }
+    .student-rut { font-size:.74rem; color:var(--gray); }
+    .badge { display:inline-flex; align-items:center; gap:.3rem; padding:.25rem .65rem; border-radius:99px; font-size:.75rem; font-weight:700; }
+    .badge-green { background:var(--green-lt); color:var(--green); }
+    .badge-yellow { background:var(--yellow-lt); color:var(--yellow); }
+    .badge-red { background:var(--red-lt); color:var(--red); }
+    .badge-blue { background:#EFF6FF; color:#2563EB; }
+    .actions-cell { display:flex; align-items:center; justify-content:center; gap:.4rem; }
+    .modal-overlay { position:fixed; inset:0; background:rgba(10,20,40,.45); display:none; place-items:center; z-index:200; backdrop-filter:blur(3px); }
+    .modal-overlay.open { display:grid; }
+    .modal { background:var(--white); border-radius:18px; width:100%; max-width:480px; max-height:90vh; overflow-y:auto; box-shadow:0 24px 80px rgba(10,20,40,.22); animation:slideUp .22s ease; }
+    @keyframes slideUp { from{opacity:0;transform:translateY(20px);} to{opacity:1;transform:translateY(0);} }
+    .modal-head { padding:1.4rem 1.6rem 1rem; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); }
+    .modal-head h2 { font-family:'Playfair Display',serif; font-size:1.2rem; color:var(--navy); }
+    .modal-close { width:30px; height:30px; border-radius:8px; border:none; background:var(--light); cursor:pointer; font-size:1rem; display:grid; place-items:center; transition:background .15s; }
+    .modal-close:hover { background:var(--border); }
+    .modal-body { padding:1.4rem 1.6rem; display:flex; flex-direction:column; gap:1rem; }
+    .field-group { display:flex; flex-direction:column; gap:.35rem; }
+    .field-group label { font-size:.8rem; font-weight:600; color:var(--navy); }
+    .field-group input, .field-group select, .field-group textarea { padding:.65rem .9rem; border:2px solid var(--border); border-radius:9px; font-size:.875rem; font-family:'Inter',sans-serif; color:var(--navy); outline:none; transition:border-color .18s; background:var(--white); }
+    .field-group input:focus, .field-group select:focus, .field-group textarea:focus { border-color:var(--gold); box-shadow:0 0 0 3px rgba(200,148,42,.1); }
+    .fields-row { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
+    .estado-options { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; }
+    .estado-opt { border:2px solid var(--border); border-radius:10px; padding:.8rem .5rem; text-align:center; cursor:pointer; transition:all .15s; font-size:.82rem; font-weight:600; user-select:none; }
+    .estado-opt:hover { border-color:var(--gold); }
+    .estado-opt .ico { font-size:1.4rem; display:block; margin-bottom:.3rem; }
+    .estado-opt.selected.presente   { border-color:var(--green);  background:var(--green-lt);  color:var(--green); }
+    .estado-opt.selected.ausente    { border-color:var(--red);    background:var(--red-lt);    color:var(--red); }
+    .estado-opt.selected.justificado{ border-color:var(--yellow); background:var(--yellow-lt); color:var(--yellow); }
+    .modal-foot { padding:1rem 1.6rem 1.4rem; display:flex; gap:.7rem; justify-content:flex-end; border-top:1px solid var(--border); }
+    .delete-modal { max-width:400px; }
+    .delete-body { padding:1.6rem; text-align:center; }
+    .delete-icon { font-size:3rem; margin-bottom:.8rem; }
+    .delete-body h3 { font-size:1.1rem; color:var(--navy); margin-bottom:.5rem; }
+    .delete-body p { font-size:.88rem; color:var(--gray); line-height:1.6; }
+    .delete-foot { padding:1rem 1.6rem 1.4rem; display:flex; gap:.7rem; justify-content:center; border-top:1px solid var(--border); }
+    .toast-container { position:fixed; bottom:1.5rem; right:1.5rem; z-index:999; display:flex; flex-direction:column; gap:.6rem; }
+    .toast { display:flex; align-items:center; gap:.7rem; background:var(--white); border-radius:12px; padding:.8rem 1.1rem; box-shadow:0 8px 30px rgba(10,20,40,.15); border-left:4px solid var(--green); min-width:280px; animation:toastIn .25s ease; font-size:.875rem; font-weight:500; }
+    .toast.error { border-color:var(--red); }
+    .toast.warn { border-color:var(--yellow); }
+    @keyframes toastIn { from{opacity:0;transform:translateX(20px);} to{opacity:1;transform:translateX(0);} }
+    .empty-state { text-align:center; padding:3rem 1rem; color:var(--gray); }
+    .empty-state .empty-ico { font-size:3rem; margin-bottom:.7rem; opacity:.5; }
+    .empty-state p { font-size:.9rem; }
+    @media (max-width:900px) {
+      .sidebar { display:none; } .main { margin-left:0; }
+      .stats-row { grid-template-columns:1fr 1fr; } .content { padding:1.2rem 1rem; }
+    }
+    @media (max-width:600px) {
+      .stats-row { grid-template-columns:1fr; }
+      table thead { display:none; }
+      tbody tr { display:block; padding:.8rem 1rem; border-bottom:2px solid var(--border); }
+      td { display:flex; justify-content:space-between; padding:.25rem 0; border:none; font-size:.82rem; }
+      td::before { content:attr(data-label); font-weight:600; color:var(--gray); font-size:.75rem; }
+      td:first-child, td:last-child { padding-left:0; padding-right:0; }
+      .actions-cell { justify-content:flex-end; }
+      .td-student { flex-direction:row; }
+    }
+  </style>
+  <script src="/auth-roles.js"></script>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <a href="index.html" class="sb-logo">
+      <div class="sb-logo-icon">🏛️</div>
+      <div><strong>San Martín</strong><small>Portal Académico</small></div>
+    </a>
+    <div class="sb-nav">
+      <div class="sb-section">Principal</div>
+      <a href="index.html" class="sb-link"><span class="ico">🏠</span> Inicio</a>
+      <div class="sb-section" style="margin-top:.5rem;">Académico</div>
+      <a href="notas.html" class="sb-link"><span class="ico">📝</span> Notas</a>
+      <a href="asistencia.html" class="sb-link active"><span class="ico">📋</span> Asistencia</a>
+      <a href="biblioteca.html" class="sb-link"><span class="ico">📚</span> Biblioteca</a>
+      <div class="sb-section" style="margin-top:.5rem;">Comunidad</div>
+      <a href="noticias.html" class="sb-link"><span class="ico">📰</span> Noticias</a>
+      <a href="actividades.html" class="sb-link"><span class="ico">🎭</span> Actividades</a>
+      <a href="contacto.html" class="sb-link"><span class="ico">📩</span> Contacto</a>
+      <div class="sb-section" style="margin-top:.5rem;">Cuenta</div>
+      <a href="configuracion.html" class="sb-link"><span class="ico">⚙️</span> Configuración</a>
+      <a href="auth.html" class="sb-link"><span class="ico">🚪</span> Cerrar sesión</a>
+    </div>
+    <div class="sb-user">
+      <div class="sb-avatar">👨‍🏫</div>
+      <div><div class="sb-user-name">Prof. Martínez</div><div class="sb-user-role">Docente · Matemáticas</div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Control de Asistencia</h1>
+        <p>Colegio San Martín · Registro diario</p>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-outline" onclick="exportCSV()">⬇️ Exportar</button>
+        <button class="btn btn-primary" data-roles="administrador,profesor" onclick="openModal('create')">+ Nuevo registro</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon blue">📋</div>
+          <div><div class="stat-val" id="stat-total">0</div><div class="stat-lbl">Registros totales</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✅</div>
+          <div><div class="stat-val" id="stat-presentes">0</div><div class="stat-lbl">Presentes</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">❌</div>
+          <div><div class="stat-val" id="stat-ausentes">0</div><div class="stat-lbl">Ausentes</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon yellow">📄</div>
+          <div><div class="stat-val" id="stat-justificados">0</div><div class="stat-lbl">Justificados</div></div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="search-input" placeholder="Buscar por nombre o RUT…" oninput="renderTable()" />
+        </div>
+        <select class="filter-select" id="filter-estado" onchange="renderTable()">
+          <option value="">Todos los estados</option>
+          <option value="Presente">Presente</option>
+          <option value="Ausente">Ausente</option>
+          <option value="Justificado">Justificado</option>
+        </select>
+        <input type="date" class="filter-select" id="filter-fecha" onchange="renderTable()" />
+        <button class="btn btn-outline btn-sm" onclick="clearFilters()">✕ Limpiar</button>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <h2>Registro de asistencia</h2>
+          <span class="table-count" id="table-count">0 resultados</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Estudiante</th><th>Curso</th><th>Fecha</th><th>Estado</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+        <div class="empty-state" id="empty-state" style="display:none;">
+          <div class="empty-ico">📋</div>
+          <p>No se encontraron registros con los filtros aplicados.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<div class="modal-overlay" id="modal-form">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-title">Nuevo registro</h2>
+      <button class="modal-close" onclick="closeModal('modal-form')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id" />
+      <input type="hidden" id="f-estado" />
+      <div class="field-group">
+        <label>Estudiante *</label>
+        <select id="f-estudiante"><option value="">Seleccionar estudiante…</option></select>
+      </div>
+      <div class="field-group">
+        <label>Fecha *</label>
+        <input type="date" id="f-fecha" />
+      </div>
+      <div class="field-group">
+        <label>Estado *</label>
+        <div class="estado-options">
+          <div class="estado-opt presente" onclick="selectEstado('Presente')">
+            <span class="ico">✅</span>Presente
+          </div>
+          <div class="estado-opt ausente" onclick="selectEstado('Ausente')">
+            <span class="ico">❌</span>Ausente
+          </div>
+          <div class="estado-opt justificado" onclick="selectEstado('Justificado')">
+            <span class="ico">📄</span>Justificado
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modal-form')">Cancelar</button>
+      <button class="btn btn-primary" id="modal-submit-btn" onclick="submitForm()">Guardar registro</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-delete">
+  <div class="modal delete-modal">
+    <div class="delete-body">
+      <div class="delete-icon">🗑️</div>
+      <h3>¿Eliminar este registro?</h3>
+      <p id="delete-desc">Esta acción no se puede deshacer. El registro de <strong id="delete-name"></strong> será eliminado permanentemente.</p>
+    </div>
+    <div class="delete-foot">
+      <button class="btn btn-outline" onclick="closeModal('modal-delete')">Cancelar</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '/api';
+
+function authHeaders(extra = {}) {
+  const token = localStorage.getItem('token');
+  return {
+    ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+    ...extra
+  };
+}
+
+let registros = [];
+let estudiantes = [];
+let deleteTarget = null;
+
+async function init() {
+  if (!requireAuth()) return;
+  await Promise.all([loadEstudiantes(), loadRegistros()]);
+  applyRoleUI();
+}
+
+async function loadEstudiantes() {
+  try {
+    const res = await fetch(`${API}/attendance/students/list`, { headers: authHeaders() });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    estudiantes = await res.json();
+    const sel = document.getElementById('f-estudiante');
+    sel.innerHTML = '<option value="">Seleccionar estudiante…</option>' +
+      estudiantes.map(e => `<option value="${e.id}">${e.nombre} — ${e.rut} (${e.curso || ''})</option>`).join('');
+  } catch (err) {
+    console.error('No se pudieron cargar estudiantes:', err.message);
+    showToast('No se pudieron cargar los estudiantes.', 'error');
+  }
+}
+
+async function loadRegistros() {
+  try {
+    const res = await fetch(`${API}/attendance`, { headers: authHeaders() });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    registros = data.map(r => ({
+      id: r.id,
+      student_id: r.student_id,
+      nombre: r.nombre,
+      rut: r.rut,
+      curso: r.curso,
+      fecha: (r.fecha || '').split('T')[0],
+      estado: r.estado
+    }));
+    renderTable();
+  } catch (err) {
+    console.error('No se pudieron cargar los registros:', err.message);
+    showToast('No se pudieron cargar los registros de asistencia.', 'error');
+  }
+}
+
+function estadoInfo(estado) {
+  if (estado === 'Presente')    return { badge:'badge-green',  dot:'✅' };
+  if (estado === 'Justificado') return { badge:'badge-yellow', dot:'📄' };
+  return                             { badge:'badge-red',    dot:'❌' };
+}
+function formatDate(d) {
+  if (!d) return '—';
+  const [y,m,day] = d.split('-');
+  const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `${parseInt(day)} ${months[parseInt(m)-1]} ${y}`;
+}
+function initials(name) {
+  return (name || '').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+}
+function avatarColor(name) {
+  const colors = ['#1B2B4B','#2A4170','#C8942A','#16A34A','#9333EA','#DC2626','#0891B2'];
+  let h = 0; for (let c of (name || '')) h = (h*31 + c.charCodeAt(0)) % colors.length;
+  return colors[h];
+}
+
+function renderTable() {
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const fEst   = document.getElementById('filter-estado').value;
+  const fFecha = document.getElementById('filter-fecha').value;
+
+  const filtered = registros.filter(r => {
+    const matchSearch = r.nombre.toLowerCase().includes(search) || r.rut.toLowerCase().includes(search);
+    const matchEst     = !fEst   || r.estado === fEst;
+    const matchFecha    = !fFecha || r.fecha === fFecha;
+    return matchSearch && matchEst && matchFecha;
+  });
+
+  const tbody = document.getElementById('table-body');
+  const empty = document.getElementById('empty-state');
+  document.getElementById('table-count').textContent = `${filtered.length} resultado${filtered.length!==1?'s':''}`;
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    updateStats();
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = filtered.map(r => {
+    const { badge, dot } = estadoInfo(r.estado);
+    const color = avatarColor(r.nombre);
+    return `
+    <tr>
+      <td data-label="Estudiante">
+        <div class="td-student">
+          <div class="student-avatar" style="background:${color};color:#fff;">${initials(r.nombre)}</div>
+          <div><div class="student-name">${r.nombre}</div><div class="student-rut">${r.rut}</div></div>
+        </div>
+      </td>
+      <td data-label="Curso">${r.curso || '—'}</td>
+      <td data-label="Fecha">${formatDate(r.fecha)}</td>
+      <td data-label="Estado"><span class="badge ${badge}">${dot} ${r.estado}</span></td>
+      <td data-label="Acciones">
+        <div class="actions-cell">
+          ${['administrador','profesor'].includes(getRole()) ? `
+          <button class="btn btn-outline btn-icon btn-sm" title="Editar" onclick="openModal('edit',${r.id})">✏️</button>
+          <button class="btn btn-danger btn-icon btn-sm" title="Eliminar" onclick="openDelete(${r.id})">🗑️</button>
+          ` : '<span style="font-size:.8rem;color:var(--gray);">—</span>'}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  updateStats();
+}
+
+function updateStats() {
+  const total        = registros.length;
+  const presentes     = registros.filter(r => r.estado === 'Presente').length;
+  const ausentes      = registros.filter(r => r.estado === 'Ausente').length;
+  const justificados  = registros.filter(r => r.estado === 'Justificado').length;
+  document.getElementById('stat-total').textContent        = total;
+  document.getElementById('stat-presentes').textContent    = presentes;
+  document.getElementById('stat-ausentes').textContent     = ausentes;
+  document.getElementById('stat-justificados').textContent = justificados;
+}
+
+function clearFilters() {
+  document.getElementById('search-input').value = '';
+  document.getElementById('filter-estado').value = '';
+  document.getElementById('filter-fecha').value = '';
+  renderTable();
+}
+
+function selectEstado(estado) {
+  document.getElementById('f-estado').value = estado;
+  document.querySelectorAll('.estado-opt').forEach(el => el.classList.remove('selected'));
+  const map = { 'Presente':'presente', 'Ausente':'ausente', 'Justificado':'justificado' };
+  document.querySelector(`.estado-opt.${map[estado]}`).classList.add('selected');
+}
+
+function openModal(mode, id) {
+  clearForm();
+  const today = new Date().toISOString().split('T')[0];
+  if (mode === 'create') {
+    document.getElementById('modal-title').textContent = 'Nuevo registro';
+    document.getElementById('modal-submit-btn').textContent = 'Guardar registro';
+    document.getElementById('f-fecha').value = today;
+    document.getElementById('edit-id').value = '';
+    selectEstado('Presente');
+  } else {
+    const reg = registros.find(r => r.id === id);
+    if (!reg) return;
+    document.getElementById('modal-title').textContent = 'Editar registro';
+    document.getElementById('modal-submit-btn').textContent = 'Actualizar registro';
+    document.getElementById('edit-id').value      = reg.id;
+    document.getElementById('f-estudiante').value = reg.student_id;
+    document.getElementById('f-fecha').value      = reg.fecha;
+    selectEstado(reg.estado);
+  }
+  document.getElementById('modal-form').classList.add('open');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function clearForm() {
+  ['f-estudiante','f-fecha','edit-id','f-estado']
+    .forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+  document.querySelectorAll('.estado-opt').forEach(el => el.classList.remove('selected'));
+}
+
+async function submitForm() {
+  const studentId = document.getElementById('f-estudiante').value;
+  const fecha     = document.getElementById('f-fecha').value;
+  const estado    = document.getElementById('f-estado').value;
+  const editId    = document.getElementById('edit-id').value;
+
+  if (!studentId || !fecha || !estado) {
+    showToast('Completa todos los campos obligatorios.', 'error'); return;
+  }
+
+  const payload = { student_id: parseInt(studentId), fecha, estado };
+
+  try {
+    let res;
+    if (editId) {
+      res = await fetch(`${API}/attendance/${editId}`, {
+        method: 'PUT',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(payload)
+      });
+    } else {
+      res = await fetch(`${API}/attendance`, {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(payload)
+      });
+    }
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Error al guardar el registro');
+    }
+
+    const est = estudiantes.find(e => e.id === parseInt(studentId));
+    showToast(editId
+      ? `✏️ Registro de ${est ? est.nombre : 'estudiante'} actualizado.`
+      : `✅ Registro de ${est ? est.nombre : 'estudiante'} guardado.`, 'success');
+
+    closeModal('modal-form');
+    await loadRegistros();
+  } catch (err) {
+    console.error(err);
+    showToast(err.message, 'error');
+  }
+}
+
+function openDelete(id) {
+  deleteTarget = id;
+  const reg = registros.find(r => r.id === id);
+  document.getElementById('delete-name').textContent = reg ? reg.nombre : '';
+  document.getElementById('modal-delete').classList.add('open');
+}
+async function confirmDelete() {
+  const reg = registros.find(r => r.id === deleteTarget);
+  try {
+    const res = await fetch(`${API}/attendance/${deleteTarget}`, { method: 'DELETE', headers: authHeaders() });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Error al eliminar el registro');
+    }
+    closeModal('modal-delete');
+    await loadRegistros();
+    showToast(`🗑️ Registro de ${reg?.nombre} eliminado.`, 'warn');
+  } catch (err) {
+    console.error(err);
+    showToast(err.message, 'error');
+  } finally {
+    deleteTarget = null;
+  }
+}
+
+function exportCSV() {
+  const header = ['Nombre','RUT','Curso','Fecha','Estado'];
+  const rows = registros.map(r => [r.nombre, r.rut, r.curso || '', r.fecha, r.estado]);
+  const csv = [header, ...rows].map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'asistencia.csv'; a.click();
+  showToast('📥 Archivo CSV exportado.', 'success');
+}
+
+function showToast(msg, type='success') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast ' + (type==='error'?'error':type==='warn'?'warn':'');
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+document.querySelectorAll('.modal-overlay').forEach(ov => {
+  ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(o => o.classList.remove('open'));
+});
+
+init();
+</script>
+</body>
+</html>

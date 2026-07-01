@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acceso – Colegio San Vicente</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #1B2B4B;
+      --navy2:   #2A4170;
+      --gold:    #C8942A;
+      --gold-lt: #F0C060;
+      --cream:   #F7F4EE;
+      --white:   #FFFFFF;
+      --gray:    #6B7280;
+      --light:   #EEF1F7;
+      --error:   #D94F4F;
+      --success: #1A7A5C;
+      --shadow:  0 8px 40px rgba(27,43,75,.18);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+      color: var(--navy);
+    }
+
+    /* ── LAYOUT ── */
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* ── LEFT PANEL ── */
+    .panel-left {
+      position: relative;
+      background: var(--navy);
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+      padding: 2.5rem 3rem;
+      overflow: hidden;
+    }
+    .panel-left::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(150deg, #1B2B4B 40%, #2A4170 100%);
+    }
+    /* decorative circles */
+    .deco {
+      position: absolute; border-radius: 50%;
+      background: rgba(200,148,42,.12);
+      pointer-events: none;
+    }
+    .deco-1 { width: 420px; height: 420px; top: -100px; right: -120px; }
+    .deco-2 { width: 260px; height: 260px; bottom: 60px; left: -60px; }
+    .deco-3 { width: 140px; height: 140px; top: 50%; left: 55%; opacity: .5; }
+
+    .pl-logo { position: relative; z-index: 1; display: flex; align-items: center; gap: .9rem; text-decoration: none; }
+    .pl-logo-icon {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: rgba(255,255,255,.12);
+      display: grid; place-items: center; font-size: 1.4rem;
+    }
+    .pl-logo strong { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--white); }
+    .pl-logo small  { display: block; font-size: .7rem; color: #9AADCA; letter-spacing: .06em; text-transform: uppercase; }
+
+    .pl-body { position: relative; z-index: 1; }
+    .pl-body h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.1rem; color: var(--white); line-height: 1.25; margin-bottom: 1rem;
+    }
+    .pl-body h2 em { color: var(--gold-lt); font-style: normal; }
+    .pl-body p { color: #9AADCA; font-size: .95rem; line-height: 1.7; margin-bottom: 2rem; }
+
+    .features { display: flex; flex-direction: column; gap: .8rem; }
+    .feat {
+      display: flex; align-items: center; gap: .9rem;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 12px; padding: .85rem 1.1rem;
+    }
+    .feat-icon { font-size: 1.3rem; flex-shrink: 0; }
+    .feat-text strong { display: block; color: var(--white); font-size: .88rem; }
+    .feat-text span   { color: #9AADCA; font-size: .78rem; }
+
+    .pl-footer { position: relative; z-index: 1; }
+    .pl-footer p { color: #5A7299; font-size: .78rem; }
+
+    /* ── RIGHT PANEL ── */
+    .panel-right {
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      padding: 3rem 2rem;
+      background: var(--white);
+    }
+
+    .form-box { width: 100%; max-width: 420px; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: var(--cream);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 2rem;
+    }
+    .tab {
+      flex: 1; text-align: center;
+      padding: .65rem; border-radius: 9px;
+      font-size: .9rem; font-weight: 600;
+      cursor: pointer; border: none; background: transparent;
+      color: var(--gray); transition: all .2s;
+    }
+    .tab.active {
+      background: var(--white);
+      color: var(--navy);
+      box-shadow: 0 2px 8px rgba(27,43,75,.12);
+    }
+
+    /* Form panels */
+    .form-panel { display: none; }
+    .form-panel.active { display: block; }
+
+    .form-head { margin-bottom: 1.8rem; }
+    .form-head h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.7rem; color: var(--navy); margin-bottom: .35rem;
+    }
+    .form-head p { color: var(--gray); font-size: .88rem; }
+
+    /* Inputs */
+    .field { margin-bottom: 1.1rem; }
+    .field label {
+      display: block; font-size: .82rem; font-weight: 600;
+      color: var(--navy); margin-bottom: .4rem; letter-spacing: .02em;
+    }
+    .input-wrap { position: relative; }
+    .input-wrap .icon {
+      position: absolute; left: .9rem; top: 50%; transform: translateY(-50%);
+      font-size: 1rem; pointer-events: none; color: #9AADCA;
+    }
+    .input-wrap input,
+    .input-wrap select {
+      width: 100%;
+      padding: .7rem .9rem .7rem 2.5rem;
+      border: 2px solid #E2E8F0;
+      border-radius: 10px;
+      font-size: .9rem; font-family: 'Inter', sans-serif;
+      color: var(--navy); background: var(--white);
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+      appearance: none;
+    }
+    .input-wrap input:focus,
+    .input-wrap select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(200,148,42,.12);
+    }
+    .input-wrap.has-toggle input { padding-right: 2.8rem; }
+    .toggle-pw {
+      position: absolute; right: .9rem; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      font-size: 1rem; color: #9AADCA; padding: 0; line-height: 1;
+    }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+
+    /* Role selector pills */
+    .role-group { display: flex; gap: .6rem; margin-top: .2rem; }
+    .role-pill {
+      flex: 1; text-align: center; padding: .55rem;
+      border: 2px solid #E2E8F0; border-radius: 10px;
+      font-size: .82rem; font-weight: 600; color: var(--gray);
+      cursor: pointer; transition: all .18s; user-select: none;
+    }
+    .role-pill input { display: none; }
+    .role-pill:has(input:checked),
+    .role-pill.checked {
+      border-color: var(--navy); color: var(--navy);
+      background: var(--light);
+    }
+
+    /* Checkbox */
+    .check-row {
+      display: flex; align-items: flex-start; gap: .6rem;
+      font-size: .82rem; color: var(--gray); margin-bottom: 1.2rem;
+    }
+    .check-row input[type=checkbox] {
+      width: 16px; height: 16px; margin-top: 1px; flex-shrink: 0;
+      accent-color: var(--gold); cursor: pointer;
+    }
+    .check-row a { color: var(--gold); text-decoration: none; font-weight: 600; }
+
+    /* Forgot */
+    .forgot { text-align: right; margin-top: -.5rem; margin-bottom: 1.1rem; }
+    .forgot a { font-size: .81rem; color: var(--gold); text-decoration: none; font-weight: 600; }
+    .forgot a:hover { text-decoration: underline; }
+
+    /* Submit */
+    .btn-submit {
+      width: 100%; padding: .8rem;
+      background: var(--navy); color: var(--white);
+      border: none; border-radius: 10px;
+      font-size: .95rem; font-weight: 700; font-family: 'Inter', sans-serif;
+      cursor: pointer; transition: background .2s, transform .1s;
+    }
+    .btn-submit:hover  { background: var(--navy2); }
+    .btn-submit:active { transform: scale(.98); }
+    .btn-submit.gold   { background: var(--gold); }
+    .btn-submit.gold:hover { background: #B07A1C; }
+
+    /* Divider */
+    .divider {
+      display: flex; align-items: center; gap: .8rem;
+      margin: 1.3rem 0; color: #CBD5E1; font-size: .78rem;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: #E2E8F0;
+    }
+
+    /* Social */
+    .social-btns { display: flex; gap: .7rem; margin-bottom: 1.4rem; }
+    .btn-social {
+      flex: 1; padding: .6rem;
+      border: 2px solid #E2E8F0; border-radius: 10px;
+      background: var(--white); cursor: pointer;
+      font-size: .85rem; font-weight: 600; color: var(--navy);
+      font-family: 'Inter', sans-serif;
+      display: flex; align-items: center; justify-content: center; gap: .5rem;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .btn-social:hover { border-color: var(--navy); box-shadow: 0 2px 8px rgba(27,43,75,.08); }
+
+    /* Switch link */
+    .switch-link {
+      text-align: center; margin-top: 1.4rem;
+      font-size: .85rem; color: var(--gray);
+    }
+    .switch-link a { color: var(--gold); font-weight: 700; text-decoration: none; cursor: pointer; }
+
+    /* Alert */
+    .alert {
+      padding: .75rem 1rem; border-radius: 10px;
+      font-size: .84rem; margin-bottom: 1.1rem;
+      display: none; align-items: center; gap: .6rem;
+    }
+    .alert.error   { background: #FEF2F2; border: 1px solid #FECACA; color: var(--error); display: flex; }
+    .alert.success { background: #ECFDF5; border: 1px solid #A7F3D0; color: var(--success); display: flex; }
+
+    /* Password strength */
+    .pw-strength { margin-top: .5rem; }
+    .pw-bars { display: flex; gap: 4px; margin-bottom: .25rem; }
+    .pw-bar {
+      flex: 1; height: 4px; border-radius: 99px;
+      background: #E2E8F0; transition: background .3s;
+    }
+    .pw-bar.weak   { background: #EF4444; }
+    .pw-bar.medium { background: #F59E0B; }
+    .pw-bar.strong { background: #10B981; }
+    .pw-label { font-size: .74rem; color: var(--gray); }
+
+    /* Step indicator for registro */
+    .steps {
+      display: flex; align-items: center; gap: 0;
+      margin-bottom: 2rem;
+    }
+    .step {
+      display: flex; flex-direction: column; align-items: center; gap: .3rem;
+      flex: 1;
+    }
+    .step-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #E2E8F0; color: #9AADCA;
+      display: grid; place-items: center;
+      font-size: .75rem; font-weight: 700;
+      transition: all .25s;
+    }
+    .step.done .step-dot  { background: var(--gold); color: var(--white); }
+    .step.active .step-dot { background: var(--navy); color: var(--white); }
+    .step-label { font-size: .7rem; color: var(--gray); text-align: center; }
+    .step.active .step-label { color: var(--navy); font-weight: 600; }
+    .step-line { flex: 1; height: 2px; background: #E2E8F0; margin-bottom: 1.4rem; transition: background .25s; }
+    .step-line.done { background: var(--gold); }
+
+    /* Step pages */
+    .reg-step { display: none; }
+    .reg-step.active { display: block; }
+
+    /* Back btn */
+    .btn-back {
+      background: none; border: 2px solid #E2E8F0; border-radius: 10px;
+      padding: .75rem; width: 100%; font-size: .9rem; font-weight: 600;
+      color: var(--navy); font-family: 'Inter', sans-serif; cursor: pointer;
+      transition: all .18s; margin-top: .6rem;
+    }
+    .btn-back:hover { border-color: var(--navy); background: var(--light); }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .page { grid-template-columns: 1fr; }
+      .panel-left { display: none; }
+      .panel-right { padding: 2.5rem 1.5rem; min-height: 100vh; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ── LEFT PANEL ── -->
+  <aside class="panel-left">
+    <div class="deco deco-1"></div>
+    <div class="deco deco-2"></div>
+    <div class="deco deco-3"></div>
+
+    <a href="index.html" class="pl-logo">
+      <div class="pl-logo-icon">🏛️</div>
+      <div>
+        <strong>Colegio San Vicente</strong>
+        <small>Educando el Futuro</small>
+      </div>
+    </a>
+
+    <div class="pl-body">
+      <h2>Tu portal<br>académico <em>completo</em></h2>
+      <p>Accede a tus notas, asistencia, biblioteca y comunicaciones del colegio desde un solo lugar, en cualquier momento.</p>
+      <div class="features">
+        <div class="feat">
+          <div class="feat-icon">📝</div>
+          <div class="feat-text">
+            <strong>Notas en tiempo real</strong>
+            <span>Consulta tus calificaciones al instante</span>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-icon">📋</div>
+          <div class="feat-text">
+            <strong>Control de asistencia</strong>
+            <span>Registro diario y resumen mensual</span>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-icon">📚</div>
+          <div class="feat-text">
+            <strong>Biblioteca digital</strong>
+            <span>Más de 3.000 libros y recursos</span>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-icon">📬</div>
+          <div class="feat-text">
+            <strong>Comunicados directos</strong>
+            <span>Noticias y avisos del colegio</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pl-footer">
+      <p>© 2026 Colegio San Vicente — Todos los derechos reservados</p>
+    </div>
+  </aside>
+
+  <!-- ── RIGHT PANEL ── -->
+  <main class="panel-right">
+    <div class="form-box">
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab active" onclick="showTab('login')">Iniciar sesión</button>
+        <button class="tab"        onclick="showTab('registro')">Registrarse</button>
+      </div>
+
+      <!-- ══ LOGIN ══ -->
+      <div class="form-panel active" id="panel-login">
+        <div class="form-head">
+          <h1>Bienvenido de vuelta</h1>
+          <p>Ingresa tus credenciales para acceder al portal</p>
+        </div>
+
+        <div class="alert" id="login-alert">⚠️ Correo o contraseña incorrectos. Intenta nuevamente.</div>
+
+        <!-- Rol -->
+        <div class="field">
+          <label>Ingresar como</label>
+          <div class="role-group" id="login-roles">
+            <label class="role-pill checked"><input type="radio" name="login-role" value="alumno" checked>🎒 Alumno</label>
+            <label class="role-pill"><input type="radio" name="login-role" value="apoderado">👪 Apoderado</label>
+            <label class="role-pill"><input type="radio" name="login-role" value="docente">👨‍🏫 Docente</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Correo electrónico o RUT</label>
+          <div class="input-wrap">
+            <span class="icon">📧</span>
+            <input type="text" id="login-email" placeholder="usuario@colegiosanmartin.cl" autocomplete="username" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Contraseña</label>
+          <div class="input-wrap has-toggle">
+            <span class="icon">🔒</span>
+            <input type="password" id="login-pw" placeholder="••••••••" autocomplete="current-password" />
+            <button class="toggle-pw" onclick="togglePw('login-pw', this)" type="button">👁️</button>
+          </div>
+        </div>
+
+        <div class="forgot"><a href="#">¿Olvidaste tu contraseña?</a></div>
+
+        <button class="btn-submit" onclick="handleLogin()">Ingresar al portal</button>
+
+        <div class="divider">o continúa con</div>
+
+        <div class="social-btns">
+          <button class="btn-social">🔵 Google</button>
+          <button class="btn-social">🔷 Microsoft</button>
+        </div>
+
+        <div class="switch-link">
+          ¿No tienes cuenta? <a onclick="showTab('registro')">Regístrate aquí</a>
+        </div>
+      </div>
+
+      <!-- ══ REGISTRO ══ -->
+      <div class="form-panel" id="panel-registro">
+        <div class="form-head">
+          <h1>Crear cuenta</h1>
+          <p>Completa los pasos para acceder al portal académico</p>
+        </div>
+
+        <!-- Steps indicator -->
+        <div class="steps" id="reg-steps">
+          <div class="step active" id="s1"><div class="step-dot">1</div><div class="step-label">Rol</div></div>
+          <div class="step-line" id="line-1"></div>
+          <div class="step" id="s2"><div class="step-dot">2</div><div class="step-label">Datos</div></div>
+          <div class="step-line" id="line-2"></div>
+          <div class="step" id="s3"><div class="step-dot">3</div><div class="step-label">Acceso</div></div>
+        </div>
+
+        <div class="alert" id="reg-alert"></div>
+
+        <!-- STEP 1 – Rol -->
+        <div class="reg-step active" id="reg-step-1">
+          <div class="field">
+            <label>¿Cómo vas a usar el portal?</label>
+            <div class="role-group" id="reg-roles">
+              <label class="role-pill checked" onclick="selectRegRole(this)"><input type="radio" name="reg-role" value="alumno" checked>🎒 Alumno</label>
+              <label class="role-pill" onclick="selectRegRole(this)"><input type="radio" name="reg-role" value="apoderado">👪 Apoderado</label>
+              <label class="role-pill" onclick="selectRegRole(this)"><input type="radio" name="reg-role" value="docente">👨‍🏫 Docente</label>
+            </div>
+          </div>
+          <div class="field" style="margin-top:1rem;">
+            <label>Código de matrícula / acceso</label>
+            <div class="input-wrap">
+              <span class="icon">🔑</span>
+              <input type="text" id="reg-codigo" placeholder="Ej: COL-2026-0045" />
+            </div>
+          </div>
+          <button class="btn-submit gold" style="margin-top:.5rem;" onclick="regNext(1)">Continuar →</button>
+        </div>
+
+        <!-- STEP 2 – Datos personales -->
+        <div class="reg-step" id="reg-step-2">
+          <div class="field-row">
+            <div class="field">
+              <label>Nombres</label>
+              <div class="input-wrap">
+                <span class="icon">👤</span>
+                <input type="text" id="reg-nombre" placeholder="María" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Apellidos</label>
+              <div class="input-wrap">
+                <span class="icon">👤</span>
+                <input type="text" id="reg-apellido" placeholder="González" />
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label>RUT</label>
+            <div class="input-wrap">
+              <span class="icon">🪪</span>
+              <input type="text" id="reg-rut" placeholder="12.345.678-9" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Teléfono</label>
+            <div class="input-wrap">
+              <span class="icon">📱</span>
+              <input type="tel" id="reg-tel" placeholder="+56 9 1234 5678" />
+            </div>
+          </div>
+          <button class="btn-submit gold" onclick="regNext(2)">Continuar →</button>
+          <button class="btn-back" onclick="regBack(2)">← Volver</button>
+        </div>
+
+        <!-- STEP 3 – Credenciales -->
+        <div class="reg-step" id="reg-step-3">
+          <div class="field">
+            <label>Correo electrónico</label>
+            <div class="input-wrap">
+              <span class="icon">📧</span>
+              <input type="email" id="reg-email" placeholder="maria@gmail.com" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Contraseña</label>
+            <div class="input-wrap has-toggle">
+              <span class="icon">🔒</span>
+              <input type="password" id="reg-pw" placeholder="Mínimo 8 caracteres" oninput="checkStrength(this.value)" />
+              <button class="toggle-pw" onclick="togglePw('reg-pw',this)" type="button">👁️</button>
+            </div>
+            <div class="pw-strength">
+              <div class="pw-bars">
+                <div class="pw-bar" id="bar1"></div>
+                <div class="pw-bar" id="bar2"></div>
+                <div class="pw-bar" id="bar3"></div>
+                <div class="pw-bar" id="bar4"></div>
+              </div>
+              <div class="pw-label" id="pw-label">Ingresa una contraseña</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Confirmar contraseña</label>
+            <div class="input-wrap has-toggle">
+              <span class="icon">🔒</span>
+              <input type="password" id="reg-pw2" placeholder="Repite la contraseña" />
+              <button class="toggle-pw" onclick="togglePw('reg-pw2',this)" type="button">👁️</button>
+            </div>
+          </div>
+          <div class="check-row">
+            <input type="checkbox" id="reg-terms" />
+            <label for="reg-terms">Acepto los <a href="#">Términos de uso</a> y la <a href="#">Política de privacidad</a> del Colegio San Vicente.</label>
+          </div>
+          <button class="btn-submit gold" onclick="regSubmit()">Crear mi cuenta</button>
+          <button class="btn-back" onclick="regBack(3)">← Volver</button>
+        </div>
+
+        <div class="switch-link" style="margin-top:1.2rem;">
+          ¿Ya tienes cuenta? <a onclick="showTab('login')">Inicia sesión</a>
+        </div>
+      </div>
+      <!-- end registro -->
+
+    </div><!-- form-box -->
+  </main>
+</div>
+
+<script>
+  /* ── TAB SWITCHER ── */
+  function showTab(tab) {
+    document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (tab==='login' ? i===0 : i===1)));
+    document.getElementById('panel-login').classList.toggle('active', tab==='login');
+    document.getElementById('panel-registro').classList.toggle('active', tab==='registro');
+    clearAlerts();
+  }
+
+  /* ── ROLE PILLS (login) ── */
+  document.querySelectorAll('#login-roles .role-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('#login-roles .role-pill').forEach(p => p.classList.remove('checked'));
+      pill.classList.add('checked');
+    });
+  });
+
+  /* ── ROLE PILLS (registro) ── */
+  function selectRegRole(pill) {
+    document.querySelectorAll('#reg-roles .role-pill').forEach(p => p.classList.remove('checked'));
+    pill.classList.add('checked');
+  }
+
+  /* ── PASSWORD TOGGLE ── */
+  function togglePw(id, btn) {
+    const inp = document.getElementById(id);
+    const isText = inp.type === 'text';
+    inp.type = isText ? 'password' : 'text';
+    btn.textContent = isText ? '👁️' : '🙈';
+  }
+
+  /* ── PASSWORD STRENGTH ── */
+  function checkStrength(val) {
+    const bars   = [1,2,3,4].map(i => document.getElementById('bar'+i));
+    const label  = document.getElementById('pw-label');
+    let score = 0;
+    if (val.length >= 8)              score++;
+    if (/[A-Z]/.test(val))           score++;
+    if (/[0-9]/.test(val))           score++;
+    if (/[^A-Za-z0-9]/.test(val))    score++;
+
+    bars.forEach((b,i) => { b.className = 'pw-bar'; });
+    const cls = score <= 1 ? 'weak' : score === 2 ? 'medium' : 'strong';
+    const txt = score === 0 ? 'Ingresa una contraseña' : score <= 1 ? 'Débil' : score === 2 ? 'Regular' : score === 3 ? 'Buena' : 'Muy segura';
+    for (let i = 0; i < score; i++) bars[i].classList.add(cls);
+    label.textContent = txt;
+  }
+
+  /* ── CONFIG API ── */
+  const API_BASE = '/api/auth'; // mismo origen (proxy de nginx) -> /api/auth/login, /api/auth/register
+
+  /* ── LOGIN ── */
+  async function handleLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const pw    = document.getElementById('login-pw').value;
+    const alert = document.getElementById('login-alert');
+    const btn   = document.querySelector('#panel-login .btn-submit');
+    clearAlerts();
+
+    if (!email || !pw) { showAlert(alert, 'error', '⚠️ Completa todos los campos.'); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'Ingresando…';
+
+    try {
+      const resp = await fetch(`${API_BASE}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ correo: email, password: pw })
+      });
+
+      const data = await resp.json();
+
+      if (!resp.ok) {
+        showAlert(alert, 'error', '⚠️ ' + (data.error || 'Correo o contraseña incorrectos.'));
+        return;
+      }
+
+      // Guardar token y datos básicos del usuario
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+
+      showAlert(alert, 'success', '✅ Acceso correcto. Redirigiendo…');
+      setTimeout(() => { window.location.href = '/index.html'; }, 900);
+
+    } catch (err) {
+      console.error(err);
+      showAlert(alert, 'error', '⚠️ No se pudo conectar con el servidor.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Ingresar al portal';
+    }
+  }
+
+  /* ── REGISTRO STEPS ── */
+  let currentStep = 1;
+
+  function regNext(step) {
+    clearAlerts();
+    const alert = document.getElementById('reg-alert');
+
+    if (step === 1) {
+      const codigo = document.getElementById('reg-codigo').value.trim();
+      if (!codigo) { showAlert(alert,'error','⚠️ Ingresa tu código de matrícula.'); return; }
+    }
+    if (step === 2) {
+      const n = document.getElementById('reg-nombre').value.trim();
+      const a = document.getElementById('reg-apellido').value.trim();
+      const r = document.getElementById('reg-rut').value.trim();
+      if (!n || !a || !r) { showAlert(alert,'error','⚠️ Completa todos los campos obligatorios.'); return; }
+    }
+
+    goToStep(step + 1);
+  }
+
+  function regBack(step) { clearAlerts(); goToStep(step - 1); }
+
+  function goToStep(n) {
+    [1,2,3].forEach(i => {
+      document.getElementById('reg-step-'+i).classList.toggle('active', i===n);
+      const dot = document.getElementById('s'+i);
+      dot.classList.remove('active','done');
+      if (i < n) dot.classList.add('done');
+      if (i === n) dot.classList.add('active');
+    });
+    if (document.getElementById('line-1'))
+      document.getElementById('line-1').classList.toggle('done', n > 1);
+    if (document.getElementById('line-2'))
+      document.getElementById('line-2').classList.toggle('done', n > 2);
+    currentStep = n;
+  }
+
+  /* mapea las etiquetas del selector de rol a los valores que espera el backend */
+  const ROL_MAP = { alumno: 'estudiante', apoderado: 'apoderado', docente: 'profesor' };
+
+  async function regSubmit() {
+    const alert = document.getElementById('reg-alert');
+    const btn   = document.querySelector('#reg-step-3 .btn-submit');
+    clearAlerts();
+
+    const rolUI   = document.querySelector('input[name="reg-role"]:checked').value;
+    const nombre   = document.getElementById('reg-nombre').value.trim();
+    const apellido = document.getElementById('reg-apellido').value.trim();
+    const email    = document.getElementById('reg-email').value.trim();
+    const pw       = document.getElementById('reg-pw').value;
+    const pw2      = document.getElementById('reg-pw2').value;
+    const terms    = document.getElementById('reg-terms').checked;
+
+    if (!email || !pw || !pw2)       { showAlert(alert,'error','⚠️ Completa todos los campos.'); return; }
+    if (pw !== pw2)                  { showAlert(alert,'error','⚠️ Las contraseñas no coinciden.'); return; }
+    if (pw.length < 8)               { showAlert(alert,'error','⚠️ La contraseña debe tener al menos 8 caracteres.'); return; }
+    if (!terms)                      { showAlert(alert,'error','⚠️ Debes aceptar los términos y condiciones.'); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'Creando cuenta…';
+
+    try {
+      const resp = await fetch(`${API_BASE}/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre,
+          apellido,
+          correo: email,
+          password: pw,
+          rol: ROL_MAP[rolUI] || 'estudiante'
+        })
+      });
+
+      const data = await resp.json();
+
+      if (!resp.ok) {
+        showAlert(alert, 'error', '⚠️ ' + (data.error || 'No se pudo crear la cuenta.'));
+        return;
+      }
+
+      // Cuenta creada y autenticada automáticamente (el backend ya devuelve un token)
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+
+      showAlert(alert,'success','✅ ¡Cuenta creada! Redirigiendo…');
+      setTimeout(() => { window.location.href = '/index.html'; }, 900);
+
+    } catch (err) {
+      console.error(err);
+      showAlert(alert, 'error', '⚠️ No se pudo conectar con el servidor.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Crear mi cuenta';
+    }
+  }
+
+  /* ── HELPERS ── */
+  function showAlert(el, type, msg) {
+    el.className = 'alert ' + type;
+    el.textContent = msg;
+  }
+  function clearAlerts() {
+    document.querySelectorAll('.alert').forEach(a => a.className = 'alert');
+  }
+</script>
+</body>
+</html>
